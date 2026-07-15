@@ -3,8 +3,8 @@ import ProductModal from "./ProductModal";
 import Loader from "./Loader";
 import { FaEye, FaShoppingCart, FaStar, FaHeart, FaRegHeart } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { addToCart } from "../features/cart/CartSlice";
-import { toggleFavorite } from "../features/favorites/FavoriteSlice";
+import { addToCartAsync } from "../features/cart/CartSlice";
+import { toggleFavoriteAsync } from "../features/favorites/FavoriteSlice";
 import toast from "react-hot-toast";
 
 function ProductCard({ product }) {
@@ -66,7 +66,14 @@ function ProductCard({ product }) {
               </button>
 
                 <button
-                  onClick={() =>{ dispatch(addToCart(product));toast.success("Product added to cart")}}
+                  onClick={async () => {
+                    const result = await dispatch(addToCartAsync(product));
+                    if (result.meta.requestStatus === 'fulfilled') {
+                      toast.success("Product added to cart");
+                    } else {
+                      toast.error("Failed to add to cart");
+                    }
+                  }}
                   disabled={isInCart}
                   className={`rounded-full bg-white/90 p-2 text-gray-700 hover:bg-white ${isInCart ? 'opacity-50 cursor-not-allowed' : ''}`}
                   aria-label="Add to cart"
@@ -74,7 +81,7 @@ function ProductCard({ product }) {
                   <FaShoppingCart />
                 </button>
                 <button
-                  onClick={() => dispatch(toggleFavorite(product))}
+                  onClick={() => dispatch(toggleFavoriteAsync(product))}
                   className={`rounded-full bg-white/90 p-2 ${isFav ? 'text-red-600' : 'text-gray-700'} hover:bg-white transition-colors duration-200`}
                   aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
                 >

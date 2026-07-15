@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { removeFromCart } from "../features/cart/CartSlice";
+import { removeFromCartAsync } from "../features/cart/CartSlice";
 import toast from "react-hot-toast/headless";
 
 const CartedProduct = ({ p }) => {
@@ -29,7 +29,7 @@ const CartedProduct = ({ p }) => {
           <button
             onClick={() => {
             
-              dispatch(removeFromCart(p.id));
+              dispatch(removeFromCartAsync(p.id));
               
             }}
             className="text-slate-400 hover:text-red-500 transition-colors p-1"

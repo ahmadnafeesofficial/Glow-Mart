@@ -1,16 +1,26 @@
-import { NavLink } from "react-router-dom";
-import { FaHeart, FaShoppingCart } from "react-icons/fa";
-import { useSelector } from "react-redux";
+import { NavLink, useNavigate } from "react-router-dom";
+import { FaHeart, FaShoppingCart, FaUser, FaSignOutAlt } from "react-icons/fa";
+import { useSelector, useDispatch } from "react-redux";
+import { logoutUser } from "../features/authSlice";
 
 function Navbar() {
   const cartItems = useSelector(state => state.cart.items);
   const favoriteItems = useSelector(state => state.favorites.items);
+  const { user } = useSelector(state => state.auth);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" },
     { name: "About", path: "/about" },
     { name: "Contact", path: "/contact" },
   ];
+
+  const handleLogout = async () => {
+    await dispatch(logoutUser());
+    navigate("/login");
+  };
 
   return (
     <nav className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-lg border-b border-white/10 shadow-2xl">
@@ -70,6 +80,37 @@ function Navbar() {
                 </span>
               )}
             </NavLink>
+
+            {user ? (
+              <div className="hidden sm:flex items-center gap-4">
+                <span className="text-sm font-medium text-slate-300 flex items-center gap-2">
+                  <FaUser className="w-4 h-4 text-pink-400" />
+                  {user.name}
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-300 bg-white/5 rounded-lg hover:bg-white/10 hover:text-white transition-colors border border-white/10"
+                >
+                  <FaSignOutAlt className="w-4 h-4" />
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="hidden sm:flex items-center gap-4">
+                <NavLink
+                  to="/login"
+                  className="text-sm font-semibold text-slate-300 hover:text-white transition-colors"
+                >
+                  Login
+                </NavLink>
+                <NavLink
+                  to="/signup"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-pink-500 to-indigo-500 rounded-lg shadow-lg shadow-pink-500/25 hover:opacity-90 transition-opacity"
+                >
+                  Sign Up
+                </NavLink>
+              </div>
+            )}
 
             <div className="sm:hidden">
               <button className="p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-colors duration-200">

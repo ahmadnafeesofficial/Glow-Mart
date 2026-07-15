@@ -1,6 +1,6 @@
 import { FaStar } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { addToCart } from "../features/cart/CartSlice";
+import { addToCartAsync } from "../features/cart/CartSlice";
 import toast from "react-hot-toast";
 
 function ProductModal({ open, setOpen, product }) {
@@ -67,7 +67,14 @@ function ProductModal({ open, setOpen, product }) {
 
               <div className="flex gap-3">
                 <button
-                  onClick={() => { dispatch(addToCart(product)); toast.success("Product added to cart"); }}
+                  onClick={async () => {
+                    const result = await dispatch(addToCartAsync(product));
+                    if (result.meta.requestStatus === 'fulfilled') {
+                      toast.success("Product added to cart");
+                    } else {
+                      toast.error("Failed to add to cart");
+                    }
+                  }}
                   className={`rounded-lg ${product.stock > 0 && !isInCart ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-300 text-gray-700 cursor-not-allowed'} px-5 py-2`}
                   disabled={product.stock <= 0 || isInCart}
                 >
